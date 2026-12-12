@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.raw
+*.raw.xz
+*.img
+*.img.gz
+*.img.xz
+*.bin
+*.dtb
+Image
+.venv/
+*.nmconnection
