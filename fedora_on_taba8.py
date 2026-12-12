@@ -125,6 +125,14 @@ def configure_system(root_dir: Path, root_uuid: str, esp_partuuid: str) -> None:
         if "exclude=kernel*" not in txt:
             dnf_conf.write_text(txt.rstrip() + "\nexclude=kernel*\n")
 
+    ucm_src = Path(__file__).resolve().parent / "ucm2"
+    if ucm_src.is_dir():
+        ucm_dst = root_dir / "usr" / "share" / "alsa" / "ucm2" / "conf.d" / "samsung-gta8"
+        ucm_dst.mkdir(parents=True, exist_ok=True)
+        for f in ucm_src.iterdir():
+            if f.is_file():
+                shutil.copy2(f, ucm_dst / f.name)
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(
