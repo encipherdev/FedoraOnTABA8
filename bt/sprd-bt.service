@@ -1,0 +1,13 @@
+[Unit]
+Description=Spreadtrum UWE5622 Bluetooth attach
+Before=bluetooth.service
+After=systemd-modules-load.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/sprd-bt-attach
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

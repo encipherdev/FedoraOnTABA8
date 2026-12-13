@@ -133,6 +133,23 @@ def configure_system(root_dir: Path, root_uuid: str, esp_partuuid: str) -> None:
             if f.is_file():
                 shutil.copy2(f, ucm_dst / f.name)
 
+    wp_src = Path(__file__).resolve().parent / "wireplumber" / "50-alsa-no-suspend.conf"
+    if wp_src.is_file():
+        wp_dst = root_dir / "etc" / "wireplumber" / "wireplumber.conf.d"
+        wp_dst.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(wp_src, wp_dst / wp_src.name)
+
+    bt_dir = Path(__file__).resolve().parent / "bt"
+    bt_src = bt_dir / "sprd-bt-attach.c"
+    bt_svc = bt_dir / "sprd-bt.service"
+    if bt_src.is_file() and bt_svc.is_file() and shutil.which("aarch64-linux-gnu-gcc"):
+        bt_bin = root_dir / "usr" / "bin" / "sprd-bt-attach"
+        run(["aarch64-linux-gnu-gcc", "-O2", str(bt_src), "-o", str(bt_bin)])
+        shutil.copy2(bt_svc, root_dir / "etc" / "systemd" / "system" / "sprd-bt.service")
+        bt_link = wants_dir / "sprd-bt.service"
+        if not bt_link.exists() and not bt_link.is_symlink():
+            bt_link.symlink_to("/etc/systemd/system/sprd-bt.service")
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(
@@ -214,7 +231,7 @@ def main() -> None:
                 'menuentry "Fedora 43 (Linux 7.3.8 GTA8)" {\n'
                 '    devicetree /ums512-samsung-gta8.dtb\n'
                 f'    linux /Image root=PARTUUID={root_partuuid} '
-                'rootflags=subvol=root rootwait rw cma=256M selinux=0 console=tty1\n'
+                'rootflags=subvol=root rootwait rw cma=256M selinux=0 console=tty1 efi=noruntime\n'
                 '}\n'
             )
 
