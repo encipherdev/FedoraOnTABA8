@@ -2,7 +2,7 @@
 
 Automated **Fedora Linux ARM64 (UEFI)** pipeline for **Samsung Galaxy Tab A8 (`SM-X200` / `SM-X205`, Unisoc T618 `ums512`)**.
 
-Boots pure **Fedora 43 (`aarch64`)** via **[Silicium-GTA8](https://github.com/encipherdev/Silicium-GTA8)** UEFI + **GRUB2 (`BOOTAA64.EFI`)** + **[Linux 7.3.8 (`gta8-v7.3.8-uefi`)](https://github.com/encipherdev/linux-7.1-ums512/tree/gta8-v7.3.8-uefi)**.
+Boots pure **Fedora 43 (`aarch64`)** via **[Silicium-GTA8](https://github.com/encipherdev/Silicium-GTA8)** UEFI + **GRUB2 (`BOOTAA64.EFI`)** + **[Linux 7.3.8 (`linux-7.3-ums512`)](https://github.com/encipherdev/linux-7.3-ums512)**.
 
 ## Hardware Status
 | Component | Status | Notes |
@@ -10,10 +10,10 @@ Boots pure **Fedora 43 (`aarch64`)** via **[Silicium-GTA8](https://github.com/en
 | CPU (8-core SMP + DVFS) | Working | `2x Cortex-A75 + 6x Cortex-A55` |
 | GPU (Mali-G52 `panfrost`) | Working | Wayland + KDE Plasma Desktop / Mobile |
 | Display & Touchscreen | Working | `nt36523b` / `hx83102e` |
-| Wi-Fi & Bluetooth (`UWE5622`) | Working | `uwe5622_bsp_sdio` + `sprdwl_ng` |
-| Audio (`aw882xx` + `SC2730`) | Working | Speaker + headphone jack |
+| Wi-Fi & Bluetooth (`UWE5622`) | Working | `uwe5622_bsp_sdio`, `sprdwl_ng`, `sprdbt_tty` + `sprd-bt-attach` |
+| Audio (`aw882xx` + `SC2730`) | Working | Quad speakers (`0 dB` UCM2) + 3.5mm headphones + PipeWire no-suspend |
 | Storage (eMMC HS400 + MicroSD) | Working | Btrfs rootfs + FAT32 ESP |
-| USB OTG Host & Battery | Working | `musb-sprd` + `SC2730` |
+| USB OTG Host & 15W USB-PD | Working | `musb-sprd` + `SGM41542` + `SC2730` |
 
 ## Safety
 - **Odin & OrangeFox Safe**: Never modifies partitions `< 49` (`sboot`, `splloader`, `uboot`, `recovery`, `efs`, `persist`).
@@ -22,7 +22,7 @@ Boots pure **Fedora 43 (`aarch64`)** via **[Silicium-GTA8](https://github.com/en
 ## Prerequisites
 1. **Build the UEFI-enabled Linux 7.3.8 kernel**:
    ```bash
-   git clone -b gta8-v7.3.8-uefi https://github.com/encipherdev/linux-7.1-ums512.git linux-gta8-7.3
+   git clone https://github.com/encipherdev/linux-7.3-ums512.git linux-gta8-7.3
    cd linux-gta8-7.3
    make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- gta8_defconfig
    make -j$(nproc) ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- Image dtbs modules
